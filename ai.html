@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Soccer Fact Guess Game</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0b3d2e;
+        color: white;
+        text-align: center;
+        margin: 0;
+    }
+
+    h1 { margin-top: 20px; }
+
+    .container {
+        max-width: 750px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    select, button {
+        padding: 10px;
+        margin: 5px;
+        border-radius: 8px;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .fact-box {
+        background: #145c43;
+        padding: 20px;
+        border-radius: 12px;
+        margin: 20px 0;
+        font-size: 18px;
+        min-height: 60px;
+    }
+
+    .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .score {
+        margin-top: 10px;
+        font-size: 18px;
+    }
+
+    .result {
+        margin-top: 15px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .next-btn {
+        background: gold;
+        margin-top: 15px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>⚽ Soccer Fact Guess Game</h1>
+
+    <div>
+        <label>Difficulty:</label>
+        <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="hard">Hard</option>
+        </select>
+
+        <label>Mode:</label>
+        <select id="mode">
+            <option value="normal">Normal</option>
+            <option value="worldcup">World Cup Mode 🌍</option>
+        </select>
+
+        <button onclick="startGame()">Start / Reset</button>
+    </div>
+
+    <div class="score">Score: <span id="score">0</span></div>
+
+    <div class="fact-box" id="factBox">Choose settings and press Start</div>
+
+    <div class="options" id="options"></div>
+
+    <div class="result" id="result"></div>
+
+    <button class="next-btn" onclick="nextQuestion()">Next Question</button>
+</div>
+
+<script>
+
+const allQuestions = {
+    easy: [
+        {
+            fact: "This player has won 8 Ballon d'Or awards.",
+            answer: "Lionel Messi",
+            options: ["Cristiano Ronaldo", "Neymar", "Lionel Messi", "Ronaldinho"]
+        },
+        {
+            fact: "Known as CR7 and scored 850+ goals.",
+            answer: "Cristiano Ronaldo",
+            options: ["Mbappé", "Cristiano Ronaldo", "Suárez", "Benzema"]
+        },
+        {
+            fact: "Brazilian legend with 3 World Cups.",
+            answer: "Pelé",
+            options: ["Pelé", "Kaká", "Neymar", "Rivaldo"]
+        }
+    ],
+
+    hard: [
+        {
+            fact: "This player scored in 3 different World Cup decades.",
+            answer: "Cristiano Ronaldo",
+            options: ["Messi", "Cristiano Ronaldo", "Modrić", "Lewandowski"]
+        },
+        {
+            fact: "This goalkeeper is known for the 'sweeper keeper' style.",
+            answer: "Manuel Neuer",
+            options: ["Buffon", "Neuer", "Casillas", "Alisson"]
+        },
+        {
+            fact: "This player won the World Cup in 2018 as captain of France.",
+            answer: "Hugo Lloris",
+            options: ["Mbappé", "Griezmann", "Hugo Lloris", "Pogba"]
+        }
+    ]
+};
+
+const worldCupQuestions = [
+    {
+        fact: "Scored a hat-trick in a World Cup final.",
+        answer: "Kylian Mbappé",
+        options: ["Messi", "Mbappé", "Benzema", "Giroud"]
+    },
+    {
+        fact: "Hand of God goal in World Cup history.",
+        answer: "Diego Maradona",
+        options: ["Pelé", "Maradona", "Zidane", "Rivaldo"]
+    },
+    {
+        fact: "Led Argentina to World Cup victory in 2022.",
+        answer: "Lionel Messi",
+        options: ["Di Maria", "Messi", "Alvarez", "Dybala"]
+    }
+];
+
+let currentQuestion = {};
+let score = 0;
+let currentPool = [];
+
+function startGame() {
+    score = 0;
+    document.getElementById("score").innerText = score;
+    document.getElementById("result").innerText = "";
+
+    const difficulty = document.getElementById("difficulty").value;
+    const mode = document.getElementById("mode").value;
+
+    if (mode === "worldcup") {
+        currentPool = worldCupQuestions;
+    } else {
+        currentPool = allQuestions[difficulty];
+    }
+
+    nextQuestion();
+}
+
+function nextQuestion() {
+    document.getElementById("result").innerText = "";
+
+    if (!currentPool || currentPool.length === 0) return;
+
+    currentQuestion = currentPool[Math.floor(Math.random() * currentPool.length)];
+
+    document.getElementById("factBox").innerText = currentQuestion.fact;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    currentQuestion.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(option);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected) {
+    const result = document.getElementById("result");
+
+    if (selected === currentQuestion.answer) {
+        result.innerText = "✅ Correct!";
+        score++;
+    } else {
+        result.innerText = "❌ Wrong! Answer: " + currentQuestion.answer;
+    }
+
+    document.getElementById("score").innerText = score;
+}
+
+</script>
+
+</body>
+</html>
